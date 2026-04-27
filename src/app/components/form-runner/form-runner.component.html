@@ -1,0 +1,184 @@
+<div class="container mt-4 pb-5">
+  <div class="card shadow-lg border-0">
+    <!-- CABECERA DEL RUNNER -->
+    <div class="card-header bg-success text-white py-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+          <i class="bi bi-pencil-square me-2"></i> 
+          Llenar Formulario #{{idFormulario}}
+        </h4>
+        <button class="btn btn-sm btn-light fw-bold" routerLink="/">
+          <i class="bi bi-arrow-left"></i> Volver al listado
+        </button>
+      </div>
+    </div>
+    
+    <div class="card-body p-4">
+      <!-- FORMULARIO REACTIVO -->
+      <form [formGroup]="dynamicForm" (ngSubmit)="guardarTodo()">
+        
+        <!-- CONTENEDOR GRID DINÁMICO -->
+        <div class="row g-4">
+          
+          <div *ngFor="let campo of camposVisibles" 
+              [ngClass]="'col-md-' + (campo.nu_ancho || 12)" 
+              class="mb-2 animate__animated animate__fadeIn">
+            
+            <!-- ETIQUETA DINÁMICA CON INDICADOR DE OBLIGATORIEDAD -->
+            <label class="form-label d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-secondary small text-uppercase">
+                {{ campo.de_label }} 
+                <span *ngIf="campo.fg_permanente === 1" class="text-danger ms-1" title="Este campo es obligatorio">*</span>
+              </span>
+              
+              <!-- MENSAJE DE ERROR MINI -->
+              <span *ngIf="dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched" 
+                    class="text-danger fw-bold animate__animated animate__headShake" 
+                    style="font-size: 0.65rem;">
+                <i class="bi bi-exclamation-circle-fill"></i> DATO REQUERIDO
+              </span>
+            </label>
+
+            <!-- 1. TIPO: TEXTO -->
+            <input *ngIf="campo.de_tipo_control === 'TEXT'" 
+                  type="text" class="form-control" 
+                  [ngClass]="{'is-invalid': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}"
+                  [formControlName]="campo.co_campo"
+                  [placeholder]="campo.de_placeholder || ''">
+
+            <!-- 2. TIPO: TEXTAREA -->
+            <textarea *ngIf="campo.de_tipo_control === 'TEXTAREA'" 
+                      class="form-control" 
+                      [ngClass]="{'is-invalid': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}"
+                      [formControlName]="campo.co_campo" rows="3"
+                      [placeholder]="campo.de_placeholder || ''"></textarea>
+
+            <!-- 3. TIPO: NÚMERO -->
+            <input *ngIf="campo.de_tipo_control === 'NUMBER'" 
+                  type="number" class="form-control" 
+                  [ngClass]="{'is-invalid': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}"
+                  [formControlName]="campo.co_campo">
+
+            <!-- 4. TIPO: RADIO BUTTONS -->
+            <div *ngIf="campo.de_tipo_control === 'RADIO'" 
+                class="mt-1 p-2 rounded border bg-light bg-opacity-50"
+                [ngClass]="{'border-danger': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}">
+              <div class="form-check form-check-inline" *ngFor="let opt of campo.opciones; let idx = index">
+                <input class="form-check-input" type="radio" 
+                      [name]="campo.co_campo"
+                      [value]="opt.valor" 
+                      [formControlName]="campo.co_campo"
+                      [id]="'opt_'+campo.co_campo+'_'+idx"> 
+                <label class="form-check-label small" [for]="'opt_'+campo.co_campo+'_'+idx">{{opt.etiqueta}}</label>
+              </div>
+            </div>
+
+            <!-- 5. TIPO: SELECT -->
+            <select *ngIf="campo.de_tipo_control === 'SELECT'" 
+                    class="form-select" 
+                    [ngClass]="{'is-invalid': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}"
+                    [formControlName]="campo.co_campo">
+              <option value="">-- Seleccione una opción --</option>
+              <option *ngFor="let opt of campo.opciones" [value]="opt.valor">{{opt.etiqueta}}</option>
+            </select>
+
+            <!-- 6. TIPO: CHECKBOX GROUP -->
+            <div *ngIf="campo.de_tipo_control === 'CHECKBOX_GROUP'" 
+                class="mt-1 p-2 rounded border bg-light bg-opacity-50"
+                [ngClass]="{'border-danger': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}">
+              <div class="form-check" *ngFor="let opt of campo.opciones; let idx = index">
+                <input class="form-check-input" type="checkbox" 
+                      [value]="opt.valor" [formControlName]="campo.co_campo"
+                      [id]="'chk_'+campo.co_campo+'_'+idx">
+                <label class="form-check-label small" [for]="'chk_'+campo.co_campo+'_'+idx">{{opt.etiqueta}}</label>
+              </div>
+            </div>
+
+            <!-- 7. CASO CHIPS (Buscador Dinámico) -->
+            <div *ngIf="campo.de_tipo_control === 'CHIPS'" class="mt-1">
+              
+              <!-- Contenedor de Chips Seleccionados -->
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span *ngFor="let v of (dynamicForm.get(campo.co_campo.toString())?.value || '').split(',')" 
+                      [hidden]="!v"
+                      class="badge bg-primary d-flex align-items-center p-2 rounded-pill shadow-sm border border-white border-opacity-25 animate__animated animate__bounceIn">
+                  <i class="bi bi-check-circle-fill me-2" style="font-size: 0.7rem;"></i>
+                  {{ v }} 
+                  <i class="bi bi-x-lg ms-2 cursor-pointer hover-target" (click)="toggleChip(campo, v)"></i>
+                </span>
+              </div>
+
+              <!-- Buscador con Dropdown -->
+              <div class="position-relative">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white border-end-0" 
+                        [ngClass]="{'border-danger': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}">
+                    <i class="bi bi-search text-primary"></i>
+                  </span>
+                  <input type="text" class="form-control border-start-0" 
+                        [ngClass]="{'is-invalid': dynamicForm.get(campo.co_campo.toString())?.invalid && dynamicForm.get(campo.co_campo.toString())?.touched}"
+                        [placeholder]="'Buscar ' + campo.de_label + '...'"
+                        [(ngModel)]="busquedasChips[campo.co_campo]"
+                        [ngModelOptions]="{standalone: true}">
+                </div>
+
+                <!-- Resultados Flotantes -->
+                <div class="list-group position-absolute w-100 shadow-lg z-3 mt-1 overflow-auto" 
+                    *ngIf="busquedasChips[campo.co_campo]" style="max-height: 180px;">
+                  <button type="button" 
+                          *ngFor="let opt of getOpcionesFiltradas(campo)"
+                          (click)="toggleChip(campo, opt.valor); busquedasChips[campo.co_campo] = ''"
+                          class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2">
+                    <span class="small fw-bold">{{ opt.etiqueta }}</span>
+                    <span class="badge bg-light text-muted border small" style="font-size: 0.6rem;">{{ opt.valor }}</span>
+                  </button>
+                  
+                  <div *ngIf="getOpcionesFiltradas(campo).length === 0" class="list-group-item disabled text-center py-3 bg-light">
+                    <small class="text-muted italic"><i class="bi bi-info-circle me-1"></i> No se encontraron coincidencias</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Input oculto para que la validación Required funcione en CHIPS -->
+              <input type="hidden" [formControlName]="campo.co_campo">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECCIÓN DE CAMPOS OPCIONALES (Campos con fg_permanente = 0) -->
+        <div class="mt-5 p-4 bg-light border border-dashed rounded-3 text-center shadow-sm" *ngIf="camposOpcionales.length > 0">
+          <h6 class="text-primary fw-bold mb-3">
+            <i class="bi bi-plus-circle-dotted me-2"></i> ¿Desea agregar algún dato adicional?
+          </h6>
+          <div class="d-flex justify-content-center gap-2 mt-2">
+            <select class="form-select w-50 shadow-sm" #selectOpt>
+              <option value="">-- Seleccione un campo opcional --</option>
+              <option *ngFor="let opt of camposOpcionales" [value]="opt.co_campo">
+                {{opt.de_label}}
+              </option>
+            </select>
+            <button type="button" class="btn btn-primary px-4 fw-bold" 
+                    (click)="agregarCampoAlFormulario(camposOpcionales[selectOpt.selectedIndex-1])"
+                    [disabled]="!selectOpt.value">
+              + Agregar
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTONERA FINAL -->
+        <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center">
+          <div class="text-muted small bg-light p-2 rounded border">
+            <i class="bi bi-info-circle-fill text-primary me-1"></i> 
+            JSON previo, luego se comunica con SQL SERVER.
+          </div>
+          
+          <button type="submit" class="btn btn-success btn-lg px-5 shadow fw-bold border-3 border-white border-opacity-25">
+            <i class="bi bi-cpu-fill me-2"></i> Procesar y Generar JSON
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

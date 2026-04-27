@@ -1,0 +1,121 @@
+/* Contenedor principal para ocupar toda la pantalla sin scroll */
+.designer-wrapper {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Evita scroll en el body */
+  background-color: #f8f9fa;
+}
+
+/* Sección de cabecera fija */
+.header-section {
+  flex: 0 0 auto;
+}
+
+/* Sección de contenido que ocupa el resto del espacio */
+.designer-content {
+  flex: 1 1 auto;
+  overflow: hidden; /* Importante para que los hijos manejen su propio scroll */
+}
+
+/* Columnas con scroll interno */
+.scrollable-column {
+  overflow-y: auto;
+  height: 100%;
+  scrollbar-width: thin; /* Para navegadores modernos */
+}
+
+/* Estilizar la barra de scroll (Opcional) */
+.scrollable-column::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollable-column::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.list-container {
+  min-height: 100%;
+}
+
+.draggable-item {
+  cursor: grab;
+  transition: all 0.2s;
+}
+
+.draggable-item:active {
+  cursor: grabbing;
+}
+
+.draggable-item:hover {
+  border-color: #007bff !important;
+  background-color: #f0f7ff !important;
+  transform: translateY(-2px);
+}
+
+.border-dashed {
+  border: 2px dashed #ccc !important;
+}
+
+/* Estilo para el elemento que se está moviendo */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 8px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+  background-color: white;
+  padding: 15px;
+  border-left: 5px solid #007bff;
+  z-index: 1100 !important;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.1;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.list-group.position-absolute {
+  z-index: 1050;
+  max-height: 200px;
+  overflow-y: auto;
+  top: 100%;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.badge i:hover {
+  color: #ffc107;
+}
+
+/* Asegura que el contenedor de drop se comporte como una fila de bootstrap */
+.list-container.cdk-drop-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* El item que se está arrastrando debe mantener su tamaño */
+.cdk-drag-placeholder {
+  opacity: 0.3;
+  background: #ccc;
+  border: 2px dashed #999;
+}
+
+/* Evitar que los items se estiren feo durante el drag */
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Ajuste para que la previsualización del drag sea pequeña */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+              0 8px 10px 1px rgba(0, 0, 0, 0.14),
+              0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  width: 200px !important; /* Previsualización fija para no estorbar */
+}

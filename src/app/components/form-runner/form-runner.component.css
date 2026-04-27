@@ -1,0 +1,21 @@
+.z-3 {
+  z-index: 1050 !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.list-group {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.badge {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.border-dashed {
+  border: 2px dashed #dee2e6 !important;
+}

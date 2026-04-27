@@ -1,0 +1,53 @@
+<div class="container mt-4">
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+      <h2 class="fw-bold text-dark mb-0">
+        <i class="bi bi-code-slash text-info me-2"></i> 
+        Esquema del Formulario #{{ idFormulario }}
+      </h2>
+      <p class="text-muted">Estructura técnica de la plantilla para integración con otros servicios.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <button class="btn btn-outline-secondary shadow-sm" routerLink="/">
+        <i class="bi bi-arrow-left me-2"></i> Volver
+      </button>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Resumen de Campos -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">Campos Definidos en la Plantilla</div>
+        <div class="list-group list-group-flush">
+          <div *ngFor="let campo of estructura" class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fw-bold">{{ campo.de_label }}</span>
+                <div class="small text-muted">ID: {{ campo.co_campo }} | Tipo: {{ campo.de_tipo_control }}</div>
+              </div>
+              <span class="badge bg-light text-primary border border-primary-subtle">
+                {{ campo.fg_permanente ? 'Obligatorio' : 'Opcional' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON Schema -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm bg-dark">
+        <div class="card-header bg-dark text-white border-secondary">Vista Previa del JSON de Integración</div>
+        <div class="card-body">
+          <pre class="text-info font-monospace small mb-0">{{ esquemaJSON | json }}</pre>
+        </div>
+        <div class="card-footer bg-dark border-secondary">
+          <button class="btn btn-sm btn-outline-info w-100" (click)="copiarEsquema()">
+            <i class="bi bi-copy me-1"></i> Copiar Esquema JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
